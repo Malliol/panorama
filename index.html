@@ -61,7 +61,7 @@ body.immersive #exitReader{display:flex;position:fixed;right:18px;top:14px;z-ind
 <button id="exitReader" aria-label="Выйти из полноэкранного режима" title="Выйти (Esc)" onclick="leaveReader()">✕ <span>Выйти</span></button><div class=layout><aside id=side></aside><main id=feed></main><article id=detail><button id="restoreFeed" aria-controls="feed" onclick="setFocusMode(false)">☰　Лента</button><div id="content"></div></article></div>
 <dialog id=modal><form id=add><div class=flex><h2>Добавить источник</h2><button class=push type=button onclick="modal.close()">✕</button></div><p>Вставьте ссылку на раздел с публикациями.</p><input class=field type=text required id=url placeholder="www.osu.ru или адрес новостей" maxlength=2048 autofocus><p class=mut>Поддерживаются открытые страницы со списком статей, RSS и Atom. Вставляйте только общедоступные ссылки без паролей и токенов. Ссылки загружаются через сервер Панорамы.</p><p id=notice role=status></p><button class=primary>Добавить источник</button></form></dialog><div role=status id=toast></div>
 
-<script src="Readability.js"></script><script src="reader.js"></script><script>
+<script src="Readability.js"></script><script src="reader.js?v=2"></script><script>
 
 
 const paths={expand:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',menu:'M3 6h18M3 12h18M3 18h18',search:'M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0',plus:'M12 4v16M4 12h16',book:'M5 4Q5 3 7 3H17Q19 3 19 5V21L12 16L5 21Z',feed:'M3 4H21V20H3ZM7 9h10M7 14h6',chart:'M4 20V12M11 20V4M18 20V9M2 20H22',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',copy:'M8 8h12v13H8ZM4 16H3V3h12V4',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',close:'M5 5l14 14M19 5L5 19',dot:'M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0'}
@@ -127,7 +127,7 @@ function bookmark(i){return '<button class="push purple" title="'+(saved[i]?'У�
 function draw(){
 side.innerHTML=titles.map((t,i)=>'<button class="'+(mode===i&&!src&&!cat?'active':'')+'" onclick="nav('+i+')">'+icon(['feed','book','clock','chart'][i])+t+'<b class=push>'+[posts.length,Object.keys(saved).length,historyIds.size,''][i]+'</b></button>').join('')+'<div class=cap>Источники</div>'+sources().map((n,i)=>'<button class="'+(src===n?'active':'')+'" onclick="nav(0,sources()['+i+'])">'+badge(n)+'<span style="overflow:hidden;text-overflow:ellipsis">'+esc(n)+'</span></button>').join('')+'<div class=cap>Темы</div>'+topics().map((t,i)=>'<button class="'+(cat===t?'active':'')+'" onclick="nav(0,0,topics()['+i+'])"><span style="color:'+['#218bcf','#479be2','#ed945c','#5973c4'][i%4]+'">●</span>'+esc(t)+'</button>').join('')+'<div class=cap>Панорама</div>'
 let ids=visible();if(!ids.includes(current))current=ids[0]
-feed.innerHTML='<div class=top><div class=flex><h2>'+titles[mode]+'</h2><button class=push title="Обновить" onclick="refresh()">'+icon('refresh')+'</button><button class=collapseFeed aria-label="Скрыть ленту" title="Скрыть ленту" onclick="setFocusMode(true)">'+icon('close')+'</button></div><div class="filters flex"><select aria-label="Источник" onchange="src=this.value;draw()"><option value="">Все источники</option>'+sources().map(n=>'<option '+(src===n?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><input aria-label="Дата" type=date value="'+day+'" onchange="day=this.value;draw()">'+(cat||src||day||q.value?'<button onclick="nav(mode)">Сбросить</button>':'')+'</div></div>'+ids.map(i=>{let p=posts[i];return '<div class="item '+(i===current&&mode!==3?'chosen':'')+'" tabindex=0 onkeydown="if(event.key===\'Enter\')openPost('+i+')" onclick="openPost('+i+')"><div class=meta>'+badge(p[0])+'<strong>'+esc(p[0])+'</strong> · '+stamp(p)+bookmark(i)+'</div><div class=flex><h3>'+mark(p[2])+'</h3></div><span class=tag>'+esc(saved[i]?.tags||p[1])+'</span></div>'}).join('')+(!ids.length?'<p style="padding:20px">Здесь пока нет статей.</p>':'')+archiveLink()
+feed.innerHTML='<div class=top><div class=flex><h2>'+titles[mode]+'</h2><button class=push title="Обновить" onclick="refresh()">'+icon('refresh')+'</button><button class=collapseFeed aria-label="Скрыть ленту" title="Скрыть ленту" onclick="setFocusMode(true)">'+icon('close')+'</button></div><div class="filters flex"><select aria-label="Источник" onchange="src=this.value;current=-1;draw();detail.scrollTop=0"><option value="">Все источники</option>'+sources().map(n=>'<option '+(src===n?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><input aria-label="Дата" type=date value="'+day+'" onchange="day=this.value;draw()">'+(cat||src||day||q.value?'<button onclick="nav(mode)">Сбросить</button>':'')+removeButton()+'</div></div>'+ids.map(i=>{let p=posts[i];return '<div class="item '+(i===current&&mode!==3?'chosen':'')+'" tabindex=0 onkeydown="if(event.key===\'Enter\')openPost('+i+')" onclick="openPost('+i+')"><div class=meta>'+badge(p[0])+'<strong>'+esc(p[0])+'</strong> · '+stamp(p)+bookmark(i)+'</div><div class=flex><h3>'+mark(p[2])+'</h3></div><span class=tag>'+esc(saved[i]?.tags||p[1])+'</span></div>'}).join('')+(!ids.length?'<p style="padding:20px">Здесь пока нет статей.</p>':'')+archiveLink()
 let i=current,p=posts[i],back='<button class=mobile onclick="document.body.classList.remove(\'reading\')">← Лента</button>'
 if(mode===3){let a=ids.filter(k=>saved[k]);document.getElementById('content').innerHTML=back+'<h2>Аналитика закладок</h2><p>Сохранено статей по текущему фильтру — '+a.length+'</p><div class=note>Статьи по дате публикации<div class=bars>'+Array.from({length:7},(_,j)=>{let n=a.filter(k=>stamp(posts[k]).startsWith(date(6-j))).length;return '<div class=bar>'+n+'<div style="height:'+(2+98*n/Math.max(1,a.length))+'px"></div>'+date(6-j).slice(0,5)+'</div>'}).join('')+'</div></div><div class=note>По категориям'+topics().map(t=>{let n=a.filter(k=>posts[k][1]===t).length;return '<p>'+esc(t)+' · '+n+'</p><div style="border-radius:8px;background:#298ad8;height:9px;width:'+n*100/Math.max(1,a.length)+'%"></div>'}).join('')+'</div><button class=primary onclick="exportData()">Скачать JSON ↓</button>';return}
 if(!p){document.getElementById('content').innerHTML=back+'<p>Выберите другой фильтр.</p>';return}
@@ -153,7 +153,7 @@ function normalize(value){
 }
 async function syncOne(target,archive=false){
  const previous=config[target],data=await discover(archive?previous.next:target,!archive)
- const name=previous?.name||data.name
+ const name=previous?.name||posts[known.get(data.items[0]?.url)]?.[0]||data.name
  let count=0
  for(let item of data.items){
   if(known.has(item.url))continue
@@ -164,6 +164,17 @@ async function syncOne(target,archive=false){
  config[target]={name,kind:data.kind,next:archive?data.next:previous?.next||data.next}
  cached()
  return {name,count}
+}
+function removeSource(){
+ if(!src||!confirm('Убрать '+src+' из ленты? Закладки останутся.'))return
+ const items=posts.map((p,i)=>[p,saved[i],historyIds.has(i)]).filter(([p,b])=>p[0]!==src||b)
+ for(let key of Object.keys(config))if(config[key].name===src)delete config[key]
+ posts.length=0;historyIds.clear();known.clear();saved={}
+ items.forEach(([p,b,h],i)=>{posts.push(p);known.set(p[9],i);if(b)saved[i]=b;if(h)historyIds.add(i)})
+ persist();cached();nav(0)
+}
+function removeButton(){
+ return src&&Object.keys(config).some(k=>config[k].name===src&&!defaults.includes(k))?'<button title="Убрать источник" onclick="removeSource()">Убрать источник</button>':''
 }
 let updating=false
 async function refresh(){

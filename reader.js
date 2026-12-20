@@ -14,6 +14,14 @@ function link(href,base){
  }catch{return ''}
 }
 async function load(url){
+ try{return await loadOnce(url)}
+ catch(e){
+  if(/HTTP 4|Недопустимый/.test(e.message))throw e
+  await new Promise(resolve=>setTimeout(resolve,900))
+  return loadOnce(url)
+ }
+}
+async function loadOnce(url){
  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout(21000)})
  if(!r.ok){const msg=await r.text();throw Error(msg.length<120?msg:'Источник недоступен. HTTP '+r.status)}
  let bytes=await r.arrayBuffer(),cs=r.headers.get('X-Encoding')||new TextDecoder().decode(bytes.slice(0,2000)).match(/(?:charset|encoding)=["']?([\w-]+)/i)?.[1]||'utf-8'
