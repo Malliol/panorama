@@ -36,17 +36,19 @@ async function discover(url,follow=true){
  const [raw,base]=await load(url),host=new URL(base).hostname.replace(/^www\./,'')
  let label=({'osu.ru':'ОГУ','habr.com':'Хабр','ria.ru':'РИА Новости'})[host]||host
  let rows=new Map(),next='',kind='HTML'
- function add(h,t,date,category,author,summary){
+ function add(h,t,date,category,author,summary,cover){
    let target=link(h,base)
    if(!target||!clean(t)||rows.has(target))return
-   rows.set(target,{url:target,title:clean(t).slice(0,350),time:parseDate(date),category:clean(category).slice(0,48)||'Новости',author:clean(author).slice(0,120),summary:clean(summary).slice(0,800)})
+   rows.set(target,{cover:imageUrl(cover,target),url:target,title:clean(t).slice(0,350),time:parseDate(date),category:clean(category).slice(0,48)||'Новости',author:clean(author).slice(0,120),summary:clean(summary).slice(0,800)})
  }
  if(/<(rss|feed|rdf:RDF)\b/i.test(raw.slice(0,1800))){
   kind='RSS / Atom'
   const xml=new DOMParser().parseFromString(raw,'application/xml')
   for(let e of xml.querySelectorAll('item,entry')){
     let a=e.querySelector('link[rel="alternate"],link:not([rel])')
-    add(a?.getAttribute('href')||a?.textContent?.trim(),txt(e,'title'),txt(e,'pubDate,published,updated'),txt(e,'category')||e.querySelector('category')?.getAttribute('term'),txt(e,'author')||e.getElementsByTagNameNS('*','creator')[0]?.textContent,html(txt(e,'description,summary')).body.textContent)
+    let desc=html(txt(e,'description,summary,content'))
+    let cover=e.querySelector('enclosure[type^="image"],link[type^="image"]')||e.getElementsByTagNameNS('*','thumbnail')[0]
+    add(a?.getAttribute('href')||a?.textContent?.trim(),txt(e,'title'),txt(e,'pubDate,published,updated'),txt(e,'category')||e.querySelector('category')?.getAttribute('term'),txt(e,'author')||e.getElementsByTagNameNS('*','creator')[0]?.textContent,desc.body.textContent,cover?.getAttribute('url')||cover?.getAttribute('href')||imageSrc(desc.querySelector('img')))
   }
  }else{
   const d=html(raw)
@@ -54,7 +56,7 @@ async function discover(url,follow=true){
    kind='ОГУ · HTML'
    for(let b of d.querySelectorAll('.newsblock')){
     let a=b.querySelector('h3.news a[news_id]')
-    if(a)add(a.getAttribute('href'),a.textContent,txt(b,'.newsdate'),'Университет',a.title)
+    if(a)add(a.getAttribute('href'),a.textContent,txt(b,'.newsdate'),'Университет',a.title,'',imageSrc(b.querySelector('img')))
    }
    let month=base.match(/month\/(\d+)\/year\/(\d+)/)
    let dt=month?new Date(+month[2],+month[1]-1,1):new Date([...rows.values()][0].time||Date.now())
@@ -68,7 +70,7 @@ async function discover(url,follow=true){
    if(next&&new URL(next).hostname!==new URL(base).hostname)next=''
    d.querySelectorAll('nav,footer,aside,script,style,form,body>header,[role=navigation]').forEach(x=>x.remove())
    if(d.querySelector('meta[property="og:type"][content="article"]')||d.querySelectorAll('article').length===1&&d.querySelector('article h1')&&d.querySelectorAll('article p').length>2){
-    add(base,txt(d,'h1')||d.title,d.querySelector('time')?.dateTime)
+    add(base,txt(d,'h1')||d.title,d.querySelector('time')?.dateTime,'','','',d.querySelector('meta[property="og:image"]')?.content)
    }else{
     let groups=new Map()
     for(let a of d.querySelectorAll('a[href]')){
@@ -77,7 +79,7 @@ async function discover(url,follow=true){
      let b=a.closest('article,li,tr,.post,.news-item,.card')||a.parentElement.parentElement
      let key=a.parentElement.tagName+' '+a.parentElement.className+' '+a.className
      if(!groups.has(key))groups.set(key,[])
-     let row=[h,t,b?.querySelector('time')?.dateTime]
+     let row=[h,t,b?.querySelector('time')?.dateTime,'','','',imageSrc(b?.querySelector('img'))]
      groups.get(key).push(row)
      if(a.closest('article,h2,h3,h4,[class*=title]')||a.querySelector('h2,h3,h4'))add(...row)
     }
@@ -94,7 +96,7 @@ async function article(url){
  let root,author='',time=0
  if(/^(www\.)?osu\.ru$/.test(new URL(base).hostname)&&d.querySelector('.newsblock.inside')){
    root=d.querySelector('.newsblock.inside');author=txt(root,'.author');time=parseDate(txt(root,'.newsdate'))
-   root.querySelectorAll('h3.news,.photo,.author,.newsdate,.gallery').forEach(e=>e.remove())
+   root.querySelectorAll('h3.news,.author,.newsdate').forEach(e=>e.remove())
  }else{
    root=d.querySelector('#post-content-body,.article__body,.tm-article-body')
    author=txt(d,'[rel=author],.tm-user-info__username')||d.querySelector('meta[name=author]')?.content||''
@@ -107,8 +109,57 @@ async function article(url){
  }
  if(!root)throw Error('Нет доступного текста')
  root.querySelectorAll('nav,aside,footer,button,.article__inread,.article__quote-link').forEach(e=>e.remove())
- let lines=[...root.querySelectorAll('p,h2,h3,h4,pre,li,blockquote,td')].filter(e=>!e.querySelector('p,pre,li,blockquote,td')).map(e=>e.tagName==='PRE'?e.textContent:clean(e.textContent)).filter(Boolean)
- if(lines.join('').length<80)lines=[clean(root.textContent)]
- if(lines.join('').length<40)throw Error('Недостаточно текста')
- return {lines,author,time}
+
+ root.querySelectorAll('.article__article,.article__summary,.article__anchor,.article__block[data-type="article"],[hidden],.advertisement').forEach(e=>e.remove())
+ const lines=[],photos=[],seen=new Set()
+ let buffer=''
+ function flush(){
+   const value=clean(buffer)
+   if(value)lines.push(value)
+   buffer=''
+ }
+ function visit(el){
+   if(el.nodeType===3){buffer+=el.nodeValue;return}
+   if(el.nodeType!==1||el.matches('figcaption,script,style,noscript,svg'))return
+   if(el.tagName==='IMG'){
+     if(['width','height'].some(k=>parseInt(el.getAttribute(k))<24)||el.matches('.emoji,.avatar,.icon'))return
+     let src=imageUrl(imageSrc(el),base)
+     if(!src||seen.has(src))return
+     seen.add(src)
+     const caption=txt(el.closest('figure')||el,'figcaption')||clean(el.title||el.closest('.photo a')?.title||el.alt).replace(/\s*\[\d+ kb\]$/i,'')
+     flush()
+     photos.push({at:lines.length,src,caption:caption.slice(0,600),alt:clean(el.alt).slice(0,400)})
+     return
+   }
+   const block=el.matches('div,p,h1,h2,h3,h4,h5,h6,section,figure,li,blockquote,td,br,pre,ul,ol')
+   if(block)flush()
+   if(el.tagName==='PRE')lines.push(el.textContent)
+   else el.childNodes.forEach(visit)
+   if(block)flush()
+ }
+ const lead=d.querySelector('.article__announce img')
+ if(lead&&!root.contains(lead))visit(lead)
+ visit(root);flush()
+ if(lines.join('').length<40&&!photos.length)throw Error('Недостаточно текста')
+ const cover=photos[0]?.src||imageUrl(d.querySelector('meta[property="og:image"]')?.content,base)
+ if(!photos.length&&cover&&['ria.ru','habr.com'].includes(new URL(base).hostname))photos.push({at:0,src:cover,caption:txt(d,'.media__caption')})
+ return {lines,photos,cover,author,time}
+}
+function imageUrl(value,base){
+ if(!value)return ''
+ try{
+   const u=new URL(value,base)
+   if(!/^https?:$/.test(u.protocol)||u.username||u.password||u.port||!u.hostname.includes('.')||/(\.local|\.localhost|\.\d+)$/i.test(u.hostname))return ''
+   u.protocol='https:'
+   return u.href
+ }catch{return ''}
+}
+function imageSrc(img){
+ if(!img)return ''
+ const a=img.closest('a')
+ const full=a?.getAttribute('href')
+ if(/\.(png|webp|jpe?g|gif|avif)(\?|$)/i.test(full))return full
+ const osuPath=a?.getAttribute('onclick')?.match(/openWinImage\(["'](\/img\/event\/[^"']+)["']/)?.[1]
+ const set=img.dataset.srcset||img.getAttribute('srcset')
+ return osuPath||img.dataset.original||img.dataset.src||img.dataset.lazySrc||set?.split(',').pop().trim().split(/\s+/)[0]||img.getAttribute('src')
 }
