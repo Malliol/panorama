@@ -31,7 +31,7 @@ class Handler(BaseHTTPRequestHandler):
   self.end_headers();self.wfile.write(data)
  def do_GET(self):
   f=self.path.split('?')[0]
-  if f in ('/','/index.html','/Readability.js','/reader.js'):
+  if f in ('/','/index.html','/Readability.js','/reader.js','/progress.js'):
    self.send((ROOT/(f[1:] or 'index.html')).read_bytes(),('text/javascript' if f.endswith('.js') else 'text/html')+';charset=utf-8')
   
   else:self.send_error(404)
