@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Панорама · Защита</title>
+<style>body{background:#f2f8ff;color:#123458;font:18px/1.6 "Segoe UI",sans-serif;max-width:1020px;margin:32px auto;padding:0 20px}section{background:white;padding:24px 32px;border-radius:20px;margin:20px 0}img{max-width:100%}a{color:#0571bd}code{background:#e2f1ff;padding:6px;border-radius:6px}h2{margin:0 0 12px}b{color:#0878d4}</style>
+<img width="180" src="gui/logo.png"><h1>Кейс 8 · Новостной агрегатор</h1>
+<section><h2>Одно окно · Меню и лента скрываются кнопками в шапке. F11 скрывает обе панели, Esc возвращает их.</h2>
+<p>Запустите <b>1-Panorama.cmd</b> с интернетом или <b>2-Demo.cmd</b> на учебных данных.</p>
+<ol><li>Обновите ленту, выберите источник и найдите статью по слову из заголовка.</li><li>Откройте статью. Покажите подсветку, индекс интереса, копирование ссылки и переход к следующей статье.</li><li>Сохраните закладку, теги и заметку. Переключите график с категорий на теги. Экспортируйте JSON и Markdown.</li><li>Запустите <b>3-Tests.cmd</b> при преподавателе. Команда в установленном окружении — <code>pytest -v --cov=src</code>.</li></ol>
+<p><b>38 тестов · 100% строк src</b>　<a href="docs/coverage/index.html">Отчёт покрытия</a>　<a href="docs/tests.txt">Протокол</a>　<a href="README.md">README</a></p></section>
+<section><h2>Как устроена программа</h2><img src="docs/flow.svg"><p>Контроллер передаёт команды из окон в модули Python. Загрузка идёт в фоне, чтобы интерфейс оставался доступным. Состояние хранится в JSON. В обычном режиме можно перезапустить программу и показать сохранённые данные.</p></section>
+<section><h2>01　Лента</h2><img src="docs/feed.png"></section>
+<section><h2>02　Чтение</h2><img src="docs/reader.png"></section>
+<section><h2>03　Закладки и аналитика</h2><img src="docs/saved.png"></section></html>

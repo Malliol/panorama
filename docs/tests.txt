@@ -1,0 +1,62 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- .\build\runtime\python.exe
+cachedir: .pytest_cache
+rootdir: .
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-7.1.0
+collecting ... collected 38 items
+
+tests/test_archive.py::test_ria PASSED                                   [  2%]
+tests/test_archive.py::test_bad_archive PASSED                           [  5%]
+tests/test_archive.py::test_archive_seek[18] PASSED                      [  7%]
+tests/test_archive.py::test_archive_seek[17] PASSED                      [ 10%]
+tests/test_archive.py::test_archive_seek[16] PASSED                      [ 13%]
+tests/test_archive.py::test_archive_seek[15] PASSED                      [ 15%]
+tests/test_archive.py::test_period PASSED                                [ 18%]
+tests/test_panorama.py::test_invalid_date[29.02.2025] PASSED             [ 21%]
+tests/test_panorama.py::test_invalid_date[1.12.2026] PASSED              [ 23%]
+tests/test_panorama.py::test_invalid_date[32.01.2026] PASSED             [ 26%]
+tests/test_panorama.py::test_invalid_date[\u0441\u043b\u043e\u0432\u043e] PASSED [ 28%]
+tests/test_panorama.py::test_leap_year PASSED                            [ 31%]
+tests/test_panorama.py::test_source_filter PASSED                        [ 34%]
+tests/test_panorama.py::test_search PASSED                               [ 36%]
+tests/test_panorama.py::test_search_text PASSED                          [ 39%]
+tests/test_panorama.py::test_date_filter PASSED                          [ 42%]
+tests/test_panorama.py::test_seen PASSED                                 [ 44%]
+tests/test_panorama.py::test_full_survives_refresh PASSED                [ 47%]
+tests/test_panorama.py::test_tags PASSED                                 [ 50%]
+tests/test_panorama.py::test_bad_url PASSED                              [ 52%]
+tests/test_panorama.py::test_stats PASSED                                [ 55%]
+tests/test_panorama.py::test_save PASSED                                 [ 57%]
+tests/test_panorama.py::test_export[.json] PASSED                        [ 60%]
+tests/test_panorama.py::test_export[.md] PASSED                          [ 63%]
+tests/test_panorama.py::test_interest[\u041c\u0438\u0440! \u043c\u0438\u0440, \u043f\u0440\u0438\u0432\u0435\u0442-\u043c\u0438\u0440-66.67] PASSED [ 65%]
+tests/test_panorama.py::test_interest[-\u043c\u0438\u0440-0] PASSED      [ 68%]
+tests/test_panorama.py::test_interest[\u043c\u0438\u0440\u043e\u0432\u043e\u0439-\u043c\u0438\u0440-0] PASSED [ 71%]
+tests/test_panorama.py::test_cleanup PASSED                              [ 73%]
+tests/test_panorama.py::test_parse PASSED                                [ 76%]
+tests/test_panorama.py::test_empty_feed PASSED                           [ 78%]
+tests/test_panorama.py::test_read PASSED                                 [ 81%]
+tests/test_panorama.py::test_missing_page[<article></article>] PASSED    [ 84%]
+tests/test_panorama.py::test_missing_page[<body></body>] PASSED          [ 86%]
+tests/test_panorama.py::test_fetch[20-False] PASSED                      [ 89%]
+tests/test_panorama.py::test_fetch[9000000-False] PASSED                 [ 92%]
+tests/test_panorama.py::test_fetch[1-True] PASSED                        [ 94%]
+tests/test_panorama.py::test_inline_images PASSED                        [ 97%]
+tests/test_panorama.py::test_invalid_images PASSED                       [100%]
+
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name              Stmts   Miss  Cover   Missing
+-----------------------------------------------
+src\__init__.py       0      0   100%
+src\archive.py       58      0   100%
+src\model.py         78      0   100%
+src\network.py       77      0   100%
+-----------------------------------------------
+TOTAL               213      0   100%
+Coverage HTML written to dir docs/coverage
+Required test coverage of 80% reached. Total coverage: 100.00%
+============================= 38 passed in 1.17s ==============================

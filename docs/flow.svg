@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="700" viewBox="0 0 1160 700">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path fill="#2484cc" d="M0 0L8 4 0 8Z"/></marker></defs>
+<rect width="1160" height="700" fill="#f3f8fc"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#102f50">
+<text x="44" y="58" font-size="32" font-weight="bold">Панорама</text><text x="1114" y="55" font-size="19" text-anchor="end">Кейс 08   /   Панели и потоки данных</text>
+<g fill="white" stroke="#abd3f3" stroke-width="2">
+<rect x="44" y="106" width="318" height="120" rx="14"/><rect x="421" y="106" width="318" height="120" rx="14"/><rect x="798" y="106" width="318" height="120" rx="14"/>
+<rect x="44" y="308" width="1072" height="85" rx="14" fill="#d9eeff"/>
+<rect x="44" y="465" width="450" height="82" rx="14"/><rect x="570" y="465" width="546" height="82" rx="14"/>
+<rect x="44" y="601" width="450" height="68" rx="14"/><rect x="570" y="601" width="260" height="68" rx="14"/><rect x="856" y="601" width="260" height="68" rx="14"/>
+</g>
+<g fill="none" stroke="#2484cc" stroke-width="2.5" marker-end="url(#arrow)">
+<path d="M363 165H419"/><path d="M740 165H796"/>
+<g marker-start="url(#arrow)"><path d="M203 228V306"/><path d="M580 228V306"/><path d="M957 228V306"/><path d="M269 395V463"/><path d="M843 395V463"/><path d="M700 549V599"/><path d="M269 549V599"/></g>
+<path d="M495 506H568"/><path d="M986 549V599"/></g>
+<g text-anchor="middle" font-size="17">
+<g font-size="22" font-weight="bold"><text x="203" y="151">01   Моя лента</text><text x="580" y="151">02   Чтение</text><text x="957" y="151">03   Закладки</text><text x="580" y="344">Контроллер App  ·  gui/app.py</text></g>
+<text x="203" y="188">Поиск, фильтры, история</text><text x="580" y="188">Статья, ссылка, подсветка</text><text x="957" y="188">Теги, заметки, два графика</text>
+<text x="580" y="373">События tkinter, очередь результатов, фоновые сетевые запросы</text>
+<text x="269" y="497" font-weight="bold">src/network.py</text><text x="269" y="525">Загрузка RSS и HTML, очистка через re</text>
+<text x="843" y="497" font-weight="bold">src/model.py</text><text x="843" y="525">Pydantic, фильтрация, статистика, хранение</text>
+<text x="269" y="641">Хабр и РИА Новости   /   HTTP</text><text x="700" y="641">Состояние · library.json</text><text x="986" y="641">Экспорт · JSON и MD</text>
+</g></g></svg>

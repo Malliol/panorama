@@ -1,0 +1,6 @@
+requests>=2.32,<3
+beautifulsoup4>=4.12,<5
+pydantic>=2.8,<3
+Pillow>=11,<13
+pytest>=8,<10
+pytest-cov>=5,<9
